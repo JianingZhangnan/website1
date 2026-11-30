@@ -13,7 +13,7 @@ This file is the canonical instruction file for coding agents. `CLAUDE.md` is on
 
 - This repository is a Quartz 4 static knowledge garden, not the complete private FPKS vault.
 - Treat `content/` as a generated public snapshot. Do not bulk rewrite, rename, delete, or reorganize notes unless the user explicitly asks for content work.
-- Never add private vault files, credentials, `.env*`, keys, PDFs, fonts, editor state, `node_modules/`, or `public/`.
+- Never add private vault files, credentials, `.env*`, keys, fonts, editor state, `node_modules/`, or `public/`. PDFs stay excluded except the twelve owner-approved DSP 2026 decks at `content/DSP/slides/2026_0.pdf` through `2026_11.pdf`; see `docs/AI_HANDOFF.md`.
 - Keep the site static and compatible with Cloudflare Pages. Do not add a server, database, authentication, or paid service without explicit approval.
 - Preserve Obsidian links, LaTeX, code blocks, search, graph, backlinks, light/dark modes, and Chinese typography.
 

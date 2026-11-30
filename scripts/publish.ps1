@@ -38,6 +38,10 @@ $AllowedMasks = @('*.md', '*.png', '*.jpg', '*.jpeg', '*.webp', '*.gif', '*.svg'
 # A full path excludes only that folder; a bare 'homework' would match any level of the vault.
 $ExcludedDirectories = @('.git', '.obsidian', '.codex', '.vscode', '.tmp_pdf_read', 'DRAFT', 'Clippings', 'node_modules', (Join-Path $SourceRoot 'Group\homework'), (Join-Path $SourceRoot 'DSP\hw'), (Join-Path $SourceRoot 'DSP\slides'), (Join-Path $SourceRoot 'DSP\tmp'))
 $ExcludedFiles = @('AGENT.md', 'AGENTS.md', 'CLAUDE.md', '.obsidian.vimrc', '*.pdf', '*.ttf', '*.otf', '*.log', '*.aux', '*.out', '*.toc', '*.synctex*', '*.bak*', '.env*', '*.pem', '*.key', '*冲突文件*')
+# The owner approved only the twelve official DSP 2026 course decks on 2026-11-30.
+# Keep the broad slides/PDF exclusions; copy these exact files separately.
+$PublicDspSlidePaths = @(0..11 | ForEach-Object { "DSP/slides/2026_$_.pdf" })
+$SyncDspSlides = $NotePaths.Count -eq 0 -or $NotePaths -contains 'DSP/课程课件.md'
 
 New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
 $mutex = [System.Threading.Mutex]::new($false, $MutexName)
@@ -174,6 +178,28 @@ try {
     }
   }
 
+  if ($SyncDspSlides) {
+    foreach ($relative in $PublicDspSlidePaths) {
+      $sourceSlide = Join-Path $SourceRoot $relative
+      if (-not (Test-Path -LiteralPath $sourceSlide -PathType Leaf)) {
+        throw "Approved DSP course deck not found: $relative"
+      }
+      $stream = [IO.File]::OpenRead($sourceSlide)
+      try {
+        $header = New-Object byte[] 5
+        if ($stream.Read($header, 0, 5) -ne 5 -or [Text.Encoding]::ASCII.GetString($header) -ne '%PDF-') {
+          throw "Approved DSP course deck is not a PDF: $relative"
+        }
+      } finally {
+        $stream.Dispose()
+      }
+      $destinationSlide = Join-Path $ContentRoot $relative
+      New-Item -ItemType Directory -Force -Path ([IO.Directory]::GetParent($destinationSlide).FullName) | Out-Null
+      Copy-Item -LiteralPath $sourceSlide -Destination $destinationSlide -Force
+    }
+    Write-Log 'Synchronized the twelve approved DSP 2026 course decks.'
+  }
+
   # Exact notes explicitly approved for public copies; private draft markers stay intact.
   Invoke-Checked -FilePath 'node.exe' -ArgumentList @((Join-Path $RepoRoot 'scripts\prepare-approved-notes.mjs'))
 
@@ -213,8 +239,10 @@ try {
   }
 
   $forbidden = Get-ChildItem -LiteralPath $ContentRoot -Recurse -File | Where-Object {
+    $relativePath = $_.FullName.Substring($ContentRoot.Length + 1).Replace('\', '/')
     $_.Length -ge 24MB -or
-    $_.Extension -in @('.pdf', '.ttf', '.otf', '.pem', '.key') -or
+    ($_.Extension -eq '.pdf' -and $PublicDspSlidePaths -notcontains $relativePath) -or
+    $_.Extension -in @('.ttf', '.otf', '.pem', '.key') -or
     $_.Name -like '*.bak*' -or
     $_.Name -like '.env*'
   }
@@ -256,6 +284,9 @@ try {
       @($NotePaths | ForEach-Object { "content/$_" })
     } else {
       @('content/index.md', 'content/笔记写作规范.md', 'content/Excalidraw') + ($AllowedDirectories | ForEach-Object { "content/$_" })
+    }
+    if ($SyncDspSlides) {
+      $paths += @($PublicDspSlidePaths | ForEach-Object { "content/$_" })
     }
     Invoke-Checked -FilePath 'git.exe' -ArgumentList (@('add', '--') + $paths)
     & git.exe diff --cached --quiet
