@@ -40,7 +40,20 @@ $ExcludedDirectories = @('.git', '.obsidian', '.codex', '.vscode', '.tmp_pdf_rea
 $ExcludedFiles = @('AGENT.md', 'AGENTS.md', 'CLAUDE.md', '.obsidian.vimrc', '*.pdf', '*.ttf', '*.otf', '*.log', '*.aux', '*.out', '*.toc', '*.synctex*', '*.bak*', '.env*', '*.pem', '*.key', '*冲突文件*')
 # The owner approved only the twelve official DSP 2026 course decks on 2026-11-30.
 # Keep the broad slides/PDF exclusions; copy these exact files separately.
-$PublicDspSlidePaths = @(0..11 | ForEach-Object { "DSP/slides/2026_$_.pdf" })
+$PublicDspSlidePaths = @(
+  'DSP/slides/00_导论.pdf'
+  'DSP/slides/01_信号的时域分析.pdf'
+  'DSP/slides/02_系统时域分析-卷积.pdf'
+  'DSP/slides/03_系统时域分析-微分差分方程.pdf'
+  'DSP/slides/04_信号的傅里叶级数.pdf'
+  'DSP/slides/05_信号的傅里叶变换.pdf'
+  'DSP/slides/06_信号的采样.pdf'
+  'DSP/slides/07_调制、解调和滤波.pdf'
+  'DSP/slides/08_离散信号的傅里叶变换.pdf'
+  'DSP/slides/09_数字图像的傅里叶分析方法.pdf'
+  'DSP/slides/10_拉普拉斯变换及其应用.pdf'
+  'DSP/slides/11_Z变换.pdf'
+)
 $SyncDspSlides = $NotePaths.Count -eq 0 -or $NotePaths -contains 'DSP/课程课件.md'
 
 New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
