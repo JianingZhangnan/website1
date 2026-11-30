@@ -280,11 +280,11 @@ try {
     Write-Log 'Building the static site.'
     Invoke-Checked -FilePath 'npx.cmd' -ArgumentList @('quartz', 'build')
 
-    $paths = if ($NotePaths.Count -gt 0) {
+    $paths = @(if ($NotePaths.Count -gt 0) {
       @($NotePaths | ForEach-Object { "content/$_" })
     } else {
       @('content/index.md', 'content/笔记写作规范.md', 'content/Excalidraw') + ($AllowedDirectories | ForEach-Object { "content/$_" })
-    }
+    })
     if ($SyncDspSlides) {
       $paths += @($PublicDspSlidePaths | ForEach-Object { "content/$_" })
     }
