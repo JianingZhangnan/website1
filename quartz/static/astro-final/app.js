@@ -35,6 +35,25 @@ document.querySelector("#decks").innerHTML = data.decks
   .map((d) => `<li>${escapeHtml(d.file)}（${d.kind}，${d.pages}页）</li>`)
   .join("")
 
+const paperBodies = new Map()
+function loadPaper(paper) {
+  if (!paperBodies.has(paper)) {
+    const request = fetch(
+      "/astro-final/papers/" + encodeURIComponent(paper) + ".json?v=" + data.version,
+    )
+      .then((response) => {
+        if (!response.ok) throw new Error("试卷载入失败")
+        return response.json()
+      })
+      .catch((error) => {
+        paperBodies.delete(paper)
+        throw error
+      })
+    paperBodies.set(paper, request)
+  }
+  return paperBodies.get(paper)
+}
+
 function matching() {
   const query = state.query.trim().toLowerCase()
   return data.questions.filter(
@@ -80,17 +99,7 @@ function renderQuestion(items) {
     reader.innerHTML = '<p class="empty">请调整搜索词或筛选条件。</p>'
     return
   }
-  const pageSet = [...new Set(q.fragments.map((f) => f.page))]
-  const fragments = q.fragments
-    .map(
-      (f, i) => `<figure class="exam-fragment">
-        <p class="image-hint">题面可横向滑动，点击可放大。</p>
-        <a href="${base + f.asset}" target="_blank" rel="noopener" aria-label="放大第${q.number}题${q.fragments.length > 1 ? `，第${i + 1}部分` : ""}">
-          <img src="${base + f.asset}" width="${f.imageWidth}" height="${f.imageHeight}" alt="原卷题面：${escapeHtml(q.title)}${q.fragments.length > 1 ? `（第${i + 1}部分）` : ""}" />
-        </a><figcaption>原卷PDF第${f.page}页${q.fragments.length > 1 ? ` · 第${i + 1}部分` : ""} · <a href="${base + f.original}" target="_blank" rel="noopener">查看原卷页${data.panels.some((p) => p.file === q.sourceFile && p.page === f.page && p.side === 1) ? (f.side === 1 ? "右半页" : "左半页") : ""}</a></figcaption>
-      </figure>`,
-    )
-    .join("")
+  const pageSet = q.pages
   const topics = q.topics
     .map((code) => {
       const t = data.topics[code]
@@ -117,9 +126,20 @@ function renderQuestion(items) {
   reader.innerHTML = `<div class="reader-top"><p class="eyebrow">${escapeHtml(papers.get(q.paper).title)} · ${labels[q.section]}</p><span class="status ${q.status}">${statuses[q.status]}</span></div>
     <h2 class="question-title">第${escapeHtml(q.number)}题</h2><p class="topic-title">${escapeHtml(q.title)}</p>
     <div class="pager"><button type="button" id="prev" ${index <= 0 ? "disabled" : ""}>← 上一题</button><span>筛选结果 ${index + 1} / ${items.length}</span><button type="button" id="next" ${index >= items.length - 1 ? "disabled" : ""}>下一题 →</button></div>
-    ${fragments}<p class="provenance">来源：${escapeHtml(q.sourceFile)} · PDF第${pageSet.join("、")}页</p>
+    <article class="exam-body" aria-label="题目正文" aria-busy="true">正在载入题目文字…</article><p class="provenance">来源：${escapeHtml(q.sourceFile)} · PDF第${pageSet.join("、")}页</p>
     <h2 class="reference-heading">课件中的位置</h2>${topics}
     <p class="scope-footer">核对范围：2026年《大学天文学》3份PPT、6份PDF课件。共${scopeCounts.found}题已定位、${scopeCounts.partial}题部分查不到、${scopeCounts.missing}题查不到。更新于${data.updated}。</p>`
+  const body = reader.querySelector(".exam-body")
+  loadPaper(q.paper)
+    .then((bodies) => {
+      if (!bodies[q.id]) throw new Error("题目文字缺失")
+      body.innerHTML = bodies[q.id]
+      body.setAttribute("aria-busy", "false")
+    })
+    .catch(() => {
+      body.textContent = "题目文字载入失败，请刷新页面重试。"
+      body.setAttribute("aria-busy", "false")
+    })
   document.querySelector("#prev").onclick = () => select(items[index - 1]?.id)
   document.querySelector("#next").onclick = () => select(items[index + 1]?.id)
 }

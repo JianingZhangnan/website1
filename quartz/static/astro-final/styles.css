@@ -38,7 +38,7 @@ body {
   background: var(--paper);
   color: var(--text);
   font:
-    16px/1.7 "Noto Sans SC",
+    1.0625rem/1.7 "Noto Sans SC",
     "Microsoft YaHei",
     sans-serif;
 }
@@ -110,7 +110,7 @@ button:disabled {
   margin: 0;
 }
 .site-header nav {
-  font-size: 14px;
+  font-size: 1rem;
 }
 .slash {
   color: var(--muted);
@@ -128,14 +128,14 @@ button:disabled {
   overflow-y: auto;
 }
 .eyebrow {
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted);
   margin: 0 0 16px;
   letter-spacing: 0.025em;
 }
 label {
   display: block;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted);
   margin: 0 0 14px;
 }
@@ -145,7 +145,7 @@ input {
   width: 100%;
   padding: 8px;
   margin-top: 5px;
-  font-size: 14px;
+  font-size: 1rem;
 }
 .filter-row {
   display: grid;
@@ -154,10 +154,10 @@ input {
 }
 summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 1rem;
 }
 .scope {
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted);
   padding: 8px 0 18px;
   border-bottom: 1px solid var(--line);
@@ -171,7 +171,7 @@ summary {
   overflow-wrap: anywhere;
 }
 .list-heading {
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.7;
   color: var(--muted);
   font-weight: 500;
@@ -200,15 +200,15 @@ summary {
   background: var(--surface);
 }
 .question-number {
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted);
   min-width: 22px;
 }
 .question-text {
-  font-size: 14px;
+  font-size: 1rem;
 }
 .status {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
@@ -255,29 +255,61 @@ summary {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 26px;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
-.exam-fragment {
-  margin: 0 0 20px;
+.exam-body {
+  font-size: 1.25rem;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
 }
-.image-hint {
-  display: none;
+.exam-body .blank {
+  display: inline-block;
+  min-width: 3em;
+  border-bottom: 1px solid currentColor;
+  line-height: 1;
+  margin: 0 0.2em;
 }
-.exam-fragment > a {
+.exam-body .math {
+  display: inline;
+}
+.exam-body .math-block {
   display: block;
-  padding: 10px;
-  background: #fff;
-  border: 1px solid var(--line);
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4em 0;
+  margin: 0.8em 0;
 }
-.exam-fragment img {
+.exam-body mjx-container {
+  margin: 0 !important;
+}
+.choices {
+  padding-left: 2em;
+  margin: 0.7em 0;
+}
+.choices li {
+  padding-left: 0.3em;
+  margin: 0.4em 0;
+}
+.editorial {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.exam-diagram {
+  margin: 1.2em 0;
+}
+.exam-diagram img {
   display: block;
-  width: 100%;
+  max-width: 100%;
+  max-height: 36rem;
+  width: auto;
   height: auto;
+  background: white;
 }
 figcaption,
 .provenance {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -310,7 +342,7 @@ figcaption {
 }
 .source-file p {
   margin: 0 0 7px;
-  font-size: 13px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
   color: var(--muted);
 }
@@ -320,17 +352,17 @@ figcaption {
   gap: 7px;
 }
 .source-pages button {
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--accent);
   padding: 3px 9px;
 }
 .source-note {
-  font-size: 14px;
+  font-size: 1rem;
   margin: 10px 0 0;
 }
 .scope-footer {
   margin-top: 32px;
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .empty {
@@ -363,7 +395,7 @@ dialog::backdrop {
   flex-shrink: 0;
 }
 #source-file {
-  font-size: 13px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
   color: var(--muted);
 }
@@ -386,18 +418,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 800px) {
-  .image-hint {
-    display: block;
-    margin: 6px 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .exam-fragment > a {
-    overflow-x: auto;
-  }
-  .exam-fragment img {
-    min-width: 760px;
-  }
   .site-header {
     height: auto;
     min-height: 84px;
