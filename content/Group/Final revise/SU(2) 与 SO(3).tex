@@ -1,0 +1,858 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+% ==================== 页面与基础宏包 ====================
+\usepackage[top=2.15cm,bottom=2.15cm,left=2.25cm,right=2.25cm,headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm,mathrsfs,dsfont}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,patterns,calc,decorations.pathmorphing}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{fancyhdr}
+
+% ==================== 羊皮纸与暖墨配色方案 ====================
+\definecolor{ParchmentBg}{HTML}{F7EFE0}       % 暖羊皮纸主底色
+\definecolor{ParchmentEdge}{HTML}{E9D9BC}     % 纸张边缘做旧色
+\definecolor{ParchmentRule}{HTML}{C9B38C}     % 复古细线色
+\definecolor{InkDark}{HTML}{2B2118}           % 深棕黑手写墨水（正文）
+\definecolor{InkIndigo}{HTML}{1E3F5A}         % 钢笔蓝黑墨水（主标题/框）
+\definecolor{InkTeal}{HTML}{2A6260}           % 复古青墨（二级标题/定理框）
+\definecolor{InkSepia}{HTML}{8C4A27}          % 赭石红棕墨水（强调/注记）
+\definecolor{LinkInk}{HTML}{7A3318}           % 跳转链接暖红棕（清晰不刺眼）
+\definecolor{BoxBgBlue}{HTML}{EFE7D6}         % 定义盒羊皮纸微加深
+\definecolor{BoxBgTeal}{HTML}{ECE7D7}         % 定理盒暖浅底
+\definecolor{BoxBgAmber}{HTML}{F3E6CC}        % 讨论笔记盒暖杏底
+\definecolor{MutedSepia}{HTML}{6E5B47}        % 页眉页脚浅棕灰
+
+% ==================== Comic 与中文手写感字体 ====================
+\setmainfont{comic.ttf}[
+    Path = /mnt/c/Windows/Fonts/,
+    BoldFont = comicbd.ttf,
+    ItalicFont = comici.ttf,
+    BoldItalicFont = comicz.ttf,
+    Scale = 0.94
+]
+\setsansfont{comic.ttf}[
+    Path = /mnt/c/Windows/Fonts/,
+    BoldFont = comicbd.ttf,
+    ItalicFont = comici.ttf,
+    BoldItalicFont = comicz.ttf,
+    Scale = 0.94
+]
+\setCJKmainfont{ZCOOLKuaiLe-Regular.ttf}[
+    Path = ./fonts/,
+    AutoFakeBold = 1.6,
+    AutoFakeSlant = 0.18,
+    Scale = 0.98
+]
+\setCJKsansfont{ZCOOLKuaiLe-Regular.ttf}[
+    Path = ./fonts/,
+    AutoFakeBold = 1.8,
+    AutoFakeSlant = 0.18,
+    Scale = 0.98
+]
+\xeCJKsetup{AutoFallBack=true}
+\setCJKfallbackfamilyfont{\CJKrmdefault}{LXGWMarkerGothic-Regular.ttf}[
+    Path = ./fonts/,
+    AutoFakeBold = 2.0,
+    Scale = 0.96
+]
+\setCJKfallbackfamilyfont{\CJKsfdefault}{LXGWMarkerGothic-Regular.ttf}[
+    Path = ./fonts/,
+    AutoFakeBold = 2.2,
+    Scale = 0.96
+]
+\newCJKfontfamily\titlehandfont{ZCOOLKuaiLe-Regular.ttf}[
+    Path = ./fonts/,
+    AutoFakeBold = 1.5
+]
+
+% ==================== 羊皮纸整页背景与做旧边框 ====================
+\pagecolor{ParchmentBg}
+\color{InkDark}
+
+\AddToHook{shipout/background}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        % 羊皮纸四角轻微做旧暗角渐变
+        \shade[inner color=ParchmentBg, outer color=ParchmentEdge!65!ParchmentBg]
+            (current page.south west) rectangle (current page.north east);
+        % 极淡的横向手写笔记本参考纹路（不干扰阅读）
+        \foreach \y in {2.6,3.4,...,27.2} {
+            \draw[ParchmentRule!26, line width=0.25pt]
+                ($(current page.south west)+(1.5cm,\y cm)$) -- ($(current page.south east)+(-1.5cm,\y cm)$);
+        }
+        % 复古羊皮纸双细线外框（轻微手绘抖动）
+        \draw[ParchmentRule!80, line width=0.8pt,
+              decorate, decoration={random steps, segment length=14pt, amplitude=0.25pt}]
+            ($(current page.south west)+(1.05cm,1.05cm)$) rectangle
+            ($(current page.north east)+(-1.05cm,-1.05cm)$);
+        \draw[ParchmentRule!45, line width=0.4pt]
+            ($(current page.south west)+(1.20cm,1.20cm)$) rectangle
+            ($(current page.north east)+(-1.20cm,-1.20cm)$);
+    \end{tikzpicture}%
+}
+
+% ==================== 页眉与页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\fancyhead[L]{\small\color{MutedSepia} 群论及其应用 $\cdot$ \hyperlink{toc-top}{$\SU(2)$ 与 $\SO(3)$（回目录）}}
+\fancyhead[R]{\small\color{MutedSepia} \leftmark}
+\fancyfoot[C]{\small\color{MutedSepia} —\ \thepage\ —}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ParchmentRule}\leaders\hrule height \headrulewidth\hfill}}
+
+% ==================== 标题与目录层级 ====================
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\ctexset{
+    section = {
+        format = \Large\bfseries\sffamily\color{InkIndigo},
+        beforeskip = 1.15em,
+        afterskip = 0.45em
+    },
+    subsection = {
+        format = \large\bfseries\sffamily\color{InkTeal},
+        beforeskip = 0.85em,
+        afterskip = 0.32em
+    },
+    subsubsection = {
+        format = \normalsize\bfseries\sffamily\color{InkSepia},
+        beforeskip = 0.7em,
+        afterskip = 0.25em
+    }
+}
+
+\setlist[itemize]{itemsep=2pt, parsep=0pt, topsep=3pt, leftmargin=1.8em}
+\setlist[enumerate]{itemsep=2pt, parsep=0pt, topsep=3pt, leftmargin=1.8em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em}
+\linespread{1.18}
+
+% ==================== 常用数学记号 ====================
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\HH}{\mathscr{H}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\id}{\mathds{1}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\OO}{\mathrm{O}}
+\newcommand{\UU}{\mathrm{U}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\T}{\mathsf{T}}
+
+% ==================== 手写感羊皮纸盒子环境 ====================
+\tcbset{
+    sketchframe/.style={
+        borderline={0.75pt}{0pt}{#1, decorate, decoration={random steps, segment length=9pt, amplitude=0.35pt}},
+        frame hidden
+    }
+}
+
+\newtcolorbox{defbox}[2][]{
+    enhanced, breakable,
+    colback=BoxBgBlue,
+    colframe=InkIndigo,
+    coltitle=ParchmentBg,
+    colbacktitle=InkIndigo,
+    fonttitle=\bfseries\small,
+    title={#2},
+    sketchframe=InkIndigo!85,
+    leftrule=3pt,
+    arc=3pt,
+    top=6pt, bottom=6pt, left=9pt, right=9pt,
+    before skip=8pt, after skip=8pt,
+    #1
+}
+
+\newtcolorbox{thmbox}[2][]{
+    enhanced, breakable,
+    colback=BoxBgTeal,
+    colframe=InkTeal,
+    coltitle=ParchmentBg,
+    colbacktitle=InkTeal,
+    fonttitle=\bfseries\small,
+    title={#2},
+    sketchframe=InkTeal!85,
+    leftrule=3pt,
+    arc=3pt,
+    top=6pt, bottom=6pt, left=9pt, right=9pt,
+    before skip=8pt, after skip=8pt,
+    #1
+}
+
+\newtcolorbox{notebox}[2][]{
+    enhanced, breakable,
+    colback=BoxBgAmber,
+    colframe=InkSepia,
+    coltitle=InkSepia,
+    colbacktitle=BoxBgAmber,
+    fonttitle=\bfseries\small,
+    title={#2},
+    sketchframe=InkSepia!80,
+    leftrule=3pt,
+    arc=3pt,
+    top=5pt, bottom=6pt, left=9pt, right=9pt,
+    before skip=8pt, after skip=8pt,
+    #1
+}
+
+% ==================== 超链接与 PDF 书签（最后加载） ====================
+\usepackage[
+    bookmarks=true,
+    bookmarksnumbered=true,
+    bookmarksopen=true,
+    bookmarksopenlevel=2,
+    colorlinks=true,
+    linkcolor=LinkInk,
+    anchorcolor=LinkInk,
+    citecolor=InkTeal,
+    urlcolor=InkIndigo,
+    pdfstartview=FitH,
+    pdftitle={SU(2) 与 SO(3)},
+    pdfauthor={群论及其应用学习笔记}
+]{hyperref}
+
+% ==================== 正文开始 ====================
+\begin{document}
+\thispagestyle{plain}
+\hypertarget{toc-top}{}
+
+% ---------- 羊皮纸复古封面标题区 ----------
+\begin{tcolorbox}[
+    enhanced,
+    colback=InkIndigo!92!black,
+    colframe=InkSepia,
+    coltext=ParchmentBg,
+    arc=4pt,
+    boxrule=1.2pt,
+    borderline={0.6pt}{2.5pt}{ParchmentRule!70},
+    top=15pt, bottom=15pt, left=18pt, right=18pt,
+    before skip=0pt, after skip=12pt
+]
+    {\small\color{ParchmentEdge} A CENTRAL EXTENSION EXAMPLE $\cdot$ GROUP THEORY HANDWRITTEN-STYLE NOTES}\\[5pt]
+    {\Huge\bfseries SU(2)\ {\titlehandfont 与}\ SO(3)}\\[6pt]
+    {\small\color{ParchmentBg!90} 从零构造满同态 $R:\SU(2)\to\SO(3)$、双覆盖参数化与中心扩张短正合列}
+\end{tcolorbox}
+
+\tableofcontents
+\vspace{0.5em}
+{\color{ParchmentRule}\hrule height 0.6pt}
+\clearpage
+
+% 从 0 开始编号，严格对应大纲 0 ~ 5
+\setcounter{section}{-1}
+
+% ====================================================================
+% 0. 核心问题
+% ====================================================================
+\section{核心问题}\label{sec:core}
+
+\subsection{\texorpdfstring{$\SU(2)$ 与 $\SO(3)$ 的定义}{SU(2) 与 SO(3) 的定义}}\label{subsec:defs}
+
+\begin{defbox}{定义：$\SU(2)$ 与 $\SO(3)$}
+\begin{itemize}
+    \item \textbf{二维特殊酉群 $\SU(2)$}：所有行列式为 $1$ 的 $2\times 2$ 复酉矩阵构成的群，
+    \[
+        \SU(2) := \big\{\, u \in M_2(\C) \;\big|\; u^\dagger u = u u^\dagger = \id_2,\;\; \det u = 1 \,\big\}.
+    \]
+    \item \textbf{三维特殊正交群 $\SO(3)$}：所有行列式为 $1$ 的 $3\times 3$ 实正交矩阵（即三维空间的纯旋转）构成的群，
+    \[
+        \SO(3) := \big\{\, A \in M_3(\R) \;\big|\; A^\T A = A A^\T = \id_3,\;\; \det A = 1 \,\big\}.
+    \]
+\end{itemize}
+\end{defbox}
+
+\subsection{核心问题}\label{subsec:core-q}
+
+本讲义围绕一个典型而核心的群扩张例子展开，重点回答以下问题：
+\begin{enumerate}
+    \item 是否存在从 $\SU(2)$ 到 $\SO(3)$ 的满群同态 $R: \SU(2) \to \SO(3)$？如果存在，如何从底层线性代数出发把 $R$ 显式构造出来，并求清它的核 $\ker R$ 与像 $\im R$？
+    \item 由该满同态自然诱导出的短正合列（exact sequence）
+    \[
+        1 \longrightarrow \ker R \longrightarrow \SU(2) \xrightarrow{\;R\;} \SO(3) \longrightarrow 1
+    \]
+    \textbf{是否 central（中心扩张）}？\textbf{是否 split（分裂）}？
+\end{enumerate}
+
+% ====================================================================
+% 1. 构造向量空间
+% ====================================================================
+\section{构造向量空间}\label{sec:vspace}
+
+为了把 $2\times 2$ 复矩阵群 $\SU(2)$ 与三维实空间 $\R^3$ 联系起来，我们首先构造一个由 $2\times 2$ 矩阵组成的实向量空间。
+
+考虑集合
+\[
+    \HH := \big\{\, m \in M_2(\C) \;\big|\; m^\dagger = m,\;\; \Tr(m) = 0 \,\big\},
+\]
+即全体 $2\times 2$ 无迹厄米矩阵构成的集合。规定向量加法、数乘均为普通矩阵意义上的运算，按线性子空间判定定理逐条验证，可以构建出向量空间 $\HH$：
+\begin{enumerate}
+    \item \textbf{非空（含加法零元）}：零矩阵 $\begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix} \in M_2(\C)$ 显然满足 $0_2^\dagger = 0_2$ 且 $\Tr(0_2) = 0$，故 $0_2 \in \HH$。
+    \item \textbf{对加法封闭}：任取 $m_1, m_2 \in \HH$，由共轭转置与迹的可加性有
+    \[
+        (m_1 + m_2)^\dagger = m_1^\dagger + m_2^\dagger = m_1 + m_2, \qquad
+        \Tr(m_1 + m_2) = \Tr(m_1) + \Tr(m_2) = 0,
+    \]
+    因此若 $m_1, m_2 \in \HH$，则 $m_1 + m_2 \in \HH$。
+    \item \textbf{对实数乘法封闭（对复数不行）}：$\forall \lambda \in \R,\; m \in \HH$，由于 $\bar{\lambda} = \lambda$，则
+    \[
+        (\lambda m)^\dagger = \bar{\lambda} m^\dagger = \lambda m, \qquad
+        \Tr(\lambda m) = \lambda \Tr(m) = 0,
+    \]
+    故 $\lambda m \in \HH$。
+    （注意：若取非实复数如 $\lambda = i$，则 $(im)^\dagger = -im \neq im$，所以对复数数乘不封闭。）
+\end{enumerate}
+
+综上，$\HH$ 是 $M_2(\C)$ 的实线性子空间，即 $\HH$ 是一个 \textbf{vector space on $\R$}（实向量空间）。
+
+% ====================================================================
+% 2. 构造 R^3 <-> H 的 isomorphism
+% ====================================================================
+\section{\texorpdfstring{构造 $\R^3 \longleftrightarrow \HH$ 的 isomorphism}{构造 R³ ↔ H 的 isomorphism}}\label{sec:iso}
+
+定义映射 $h : \R^3 \to \HH$ 为
+\[
+    h(x_1, x_2, x_3) = x_i \sigma_i = \begin{pmatrix} x_3 & x_1 - i x_2 \\ x_1 + i x_2 & -x_3 \end{pmatrix},
+\]
+其中 $\sigma_1, \sigma_2, \sigma_3$ 为三个 Pauli 矩阵（默认采用爱因斯坦求和约定，即 $x_i\sigma_i = \sum_{i=1}^3 x_i\sigma_i = \vec{x}\cdot\vec{\sigma}$）：
+\[
+    \sigma_1 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+    \sigma_2 = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+    \sigma_3 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+\]
+对任意 $(x_1, x_2, x_3) \in \R^3$，直接检查可知 $h(\vec{x})^\dagger = h(\vec{x})$ 且 $\Tr(h(\vec{x})) = x_3 + (-x_3) = 0$，故 $h(\vec{x}) \in \HH$，映射良定。
+
+下面按定义验证 $h$ 是实向量空间同构：
+\begin{enumerate}
+    \item \textbf{线性性}：对任意 $\vec{x}, \vec{y} \in \R^3$ 及 $\lambda, \mu \in \R$，
+    \[
+        h(\lambda\vec{x} + \mu\vec{y}) = (\lambda x_i + \mu y_i)\sigma_i = \lambda h(\vec{x}) + \mu h(\vec{y}),
+    \]
+    故 $h$ 是线性映射，$h \in \LL(\R^3, \HH)$。
+    \item \textbf{单射性}：设 $\vec{x} \in \ker h$，即
+    \[
+        \begin{pmatrix} x_3 & x_1 - i x_2 \\ x_1 + i x_2 & -x_3 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}.
+    \]
+    因为 $x_1, x_2, x_3 \in \R$，解得 $x_1 = x_2 = x_3 = 0$，即 $\ker h = \{\vec{0}\}$。因此 $h$ 是单射。
+    \item \textbf{满射性}：任取 $m = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \HH$。由 $m^\dagger = m$ 得 $a, d \in \R$ 且 $c = \bar{b}$；由 $\Tr(m) = 0$ 得 $d = -a$。于是 $m$ 必可写为
+    \[
+        m = \begin{pmatrix} a & b \\ \bar{b} & -a \end{pmatrix}
+          = \begin{pmatrix} a & \RePart(b) + i\ImPart(b) \\ \RePart(b) - i\ImPart(b) & -a \end{pmatrix}.
+    \]
+    令 $x_1 = \RePart(b),\; x_2 = -\ImPart(b),\; x_3 = a \in \R$，则 $(x_1, x_2, x_3) \in \R^3$ 且 $h(x_1, x_2, x_3) = m$。即任意 $m = \begin{pmatrix} a & b \\ \bar{b} & -a \end{pmatrix} \in \HH$ 都有原像 $\vec{x} = (\RePart(b), -\ImPart(b), a)$，故 $h$ 为满射。
+\end{enumerate}
+
+于是，$\R^3$ 与 $\HH$ 在实向量空间意义上同构（$\R^3 \cong \HH$）。由于同构把基映射成基，且标准基满足 $h(\hat{e}_j) = \sigma_j$（$j=1,2,3$），所以可得 $\{\sigma_1, \sigma_2, \sigma_3\}$ 为 $\HH$ 的一组基（同时 $\dim_\R \HH = 3$）。
+
+此外，直接展开二阶行列式即得一个极其关键的\textbf{范数--行列式关系}：
+\begin{equation}\label{eq:det-norm}
+    \det\!\big(h(\vec{x})\big) = \det(\vec{x}\cdot\vec{\sigma}) = -x_3^2 - (x_1^2 + x_2^2) = -\|\vec{x}\|^2.
+\end{equation}
+
+% ====================================================================
+% 3. 定义同态
+% ====================================================================
+\section{定义同态}\label{sec:def-hom}
+
+\subsection{\texorpdfstring{定义共轭作用 $C_u \in \LL(\HH)$}{定义共轭作用 Cu ∈ L(H)}}\label{subsec:conj}
+
+对任意 $u \in \SU(2)$，定义 $\HH$ 上的共轭作用
+\[
+    C_u : \HH \longrightarrow \HH, \qquad C_u(m) := u m u^\dagger.
+\]
+验证良定性（well-defined）：对任意 $m \in \HH$，利用 $m^\dagger = m$、$\Tr(m)=0$ 与 $u^\dagger u = \id_2$，有
+\[
+    (u m u^\dagger)^\dagger = u m^\dagger u^\dagger = u m u^\dagger, \qquad
+    \Tr(u m u^\dagger) = \Tr(m u^\dagger u) = \Tr(m) = 0.
+\]
+故 $C_u : \HH \to \HH,\; m \mapsto u m u^\dagger$ 是 well-defined 的。又因矩阵乘法对加法与实数数乘满足分配律，显然 $C_u \in \LL(\HH)$（且有逆映射 $C_{u^\dagger} = C_u^{-1}$，故为 $\HH$ 的线性自同构）。
+
+\subsection{\texorpdfstring{借助 $h(\vec{x})$，把 $C_u: \HH \leftrightarrow \HH$ 变成 $R(u): \R^3 \leftrightarrow \R^3$}{借助 h(x)，把 Cu 变成 R(u)}}\label{subsec:pullback}
+
+既然 $h: \R^3 \xrightarrow{\;\sim\;} \HH$ 是实向量空间同构，我们借助 $h$ 把 $\HH$ 上的线性变换 $C_u$ 拉回到 $\R^3$ 上，由此定义
+\[
+    R(u) := h^{-1} \circ C_u \circ h : \R^3 \longrightarrow \R^3, \qquad
+    \vec{x} \longmapsto h^{-1}\!\big(C_u(h(\vec{x}))\big).
+\]
+对应的交换图如下：
+\begin{center}
+\begin{tikzpicture}[>=Stealth, node distance=2.6cm and 3.0cm]
+    \node (R1) {$\R^3$};
+    \node (R2) [right of=R1] {$\R^3$};
+    \node (H1) [below=1.4cm of R1] {$\HH$};
+    \node (H2) [below=1.4cm of R2] {$\HH$};
+    \draw[->, thick, InkIndigo, decorate, decoration={random steps, segment length=10pt, amplitude=0.25pt}]
+        (R1) -- node[above] {$R(u)$} (R2);
+    \draw[->, thick, InkTeal, decorate, decoration={random steps, segment length=8pt, amplitude=0.25pt}]
+        (R1) -- node[left] {$h$} node[right, font=\footnotesize] {$\sim$} (H1);
+    \draw[->, thick, InkTeal, decorate, decoration={random steps, segment length=8pt, amplitude=0.25pt}]
+        (R2) -- node[right] {$h$} node[left, font=\footnotesize] {$\sim$} (H2);
+    \draw[->, thick, InkIndigo, decorate, decoration={random steps, segment length=10pt, amplitude=0.25pt}]
+        (H1) -- node[below] {$C_u$} (H2);
+\end{tikzpicture}
+\end{center}
+两边同时作用 $h$，即 $R(u)\vec{x} = h^{-1}(C_u(h(\vec{x}))) \iff h(R(u)\vec{x}) = C_u(h(\vec{x}))$，由此导出 $R(u)$ 的\textbf{等价定义}：
+\begin{equation}\label{eq:R-def}
+    \big(R(u)\vec{x}\big)\cdot\vec{\sigma} = u(\vec{x}\cdot\vec{\sigma})u^\dagger, \qquad \forall \vec{x} \in \R^3.
+\end{equation}
+特别地，取 $\vec{x} = \hat{e}_j$（$j=1,2,3$），写成分量形式即 $u\sigma_j u^\dagger = \sum_{i=1}^3 R(u)_{ij}\,\sigma_i$。
+
+由此，我们定义映射
+\[
+    R : \SU(2) \longrightarrow \SO(3), \qquad u \longmapsto R(u).
+\]
+
+\subsection{验证同态良定义与同态性}\label{subsec:verify-hom}
+
+要说明 $R : \SU(2) \to \SO(3)$ 是良定的群同态，分三步验证：$R(u) \in \OO(3)$、$R(u) \in \SO(3)$ 以及 $R(u_1 u_2) = R(u_1) R(u_2)$。
+
+\subsubsection{\texorpdfstring{证明 $R(u) \in \OO(3)$}{证明 R(u) ∈ O(3)}}\label{subsubsec:O3}
+
+对任意 $\vec{x} \in \R^3$，把 $\vec{y} = R(u)\vec{x} \in \R^3$ 代入式 \eqref{eq:det-norm}，再利用式 \eqref{eq:R-def} 与 $\det(u) = \det(u^\dagger) = 1$：
+\[
+    \|R(u)\vec{x}\|^2
+    = -\det\!\big((R(u)\vec{x})\cdot\vec{\sigma}\big)
+    = -\det\!\big(u(\vec{x}\cdot\vec{\sigma})u^\dagger\big)
+    = -\det(\vec{x}\cdot\vec{\sigma})
+    = \|\vec{x}\|^2.
+\]
+由于 $R(u)$ 是 $\R^3$ 上的线性变换且保欧氏范数（从而由极化恒等式保内积），所以 $R(u) \in \OO(3)$。
+
+\subsubsection{\texorpdfstring{证明 $R(u) \in \SO(3)$}{证明 R(u) ∈ SO(3)}}\label{subsubsec:SO3}
+
+我们已经证明了 $R(u) \in \OO(3)$，则只需验证 $\det R(u) = +1$，即验证 $R(u)$ \textbf{“保右手定则”}。
+
+这是因为，对于标准基 $\hat{e}_1 \times \hat{e}_2 = \hat{e}_3$，由于 $R(u) \in \OO(3)$ 将标准正交基映为标准正交基：
+\begin{itemize}
+    \item 若 $R(u)$ 保右手定则，则有 $R(u)\hat{e}_1 \times R(u)\hat{e}_2 = R(u)\hat{e}_3$；
+    \item 若不保，则有 $R(u)\hat{e}_1 \times R(u)\hat{e}_2 = -R(u)\hat{e}_3$。
+\end{itemize}
+而由三阶行列式与混合积的关系（按第一列展开），
+\[
+    \det R(u)
+    = R(u)\hat{e}_1 \cdot \big(R(u)\hat{e}_2 \times R(u)\hat{e}_3\big)
+    = R(u)\hat{e}_3 \cdot \big(R(u)\hat{e}_1 \times R(u)\hat{e}_2\big)
+    = \begin{cases}
+        +1, & \text{保右手定则}, \\
+        -1, & \text{不保右手定则}.
+    \end{cases}
+\]
+再由同构 $h : \vec{x} \mapsto \vec{x}\cdot\vec{\sigma}$ 的单射性，立即导出 $\det R(u) = +1$ 的\textbf{充要条件}：
+\begin{equation}\label{eq:right-hand}
+    \det R(u) = +1 \;\Longleftrightarrow\; \big(R(u)\hat{e}_1 \times R(u)\hat{e}_2\big)\cdot\vec{\sigma} = \big(R(u)\hat{e}_3\big)\cdot\vec{\sigma}.
+\end{equation}
+
+下面欲证式 \eqref{eq:right-hand} 右端等式成立。令 $\vec{c}_i := R(u)\hat{e}_i$（$i=1,2,3$），则因 $R(u) \in \OO(3)$ 保内积，有
+\[
+    \vec{c}_1 \cdot \vec{c}_2 = R(u)\hat{e}_1 \cdot R(u)\hat{e}_2 = \hat{e}_1 \cdot \hat{e}_2 = 0.
+\]
+由 \hyperref[app:pauli]{Appendix~\ref{app:pauli}} 的\hyperlink{lem:pauli}{\textbf{引理 A.1（Pauli 矩阵乘积公式）}}，$(\vec{c}_1\cdot\vec{\sigma})(\vec{c}_2\cdot\vec{\sigma}) = (\vec{c}_1\cdot\vec{c}_2)\id_2 + i(\vec{c}_1\times\vec{c}_2)\cdot\vec{\sigma} = i(\vec{c}_1\times\vec{c}_2)\cdot\vec{\sigma}$，故
+\[
+    (\vec{c}_1 \times \vec{c}_2)\cdot\vec{\sigma} = -i\,(\vec{c}_1\cdot\vec{\sigma})(\vec{c}_2\cdot\vec{\sigma}).
+\]
+由 $R(u)$ 的等价定义式 \eqref{eq:R-def}，有 $\vec{c}_i\cdot\vec{\sigma} = (R(u)\hat{e}_i)\cdot\vec{\sigma} = u\sigma_i u^\dagger$。代入上式，利用 $u^\dagger u = \id_2$ 与 $\sigma_1\sigma_2 = i\sigma_3$，得
+\[
+    (\vec{c}_1 \times \vec{c}_2)\cdot\vec{\sigma}
+    = -i\,(u\sigma_1 u^\dagger)(u\sigma_2 u^\dagger)
+    = -i\,u(\sigma_1\sigma_2)u^\dagger
+    = -i\,u(i\sigma_3)u^\dagger
+    = u\sigma_3 u^\dagger.
+\]
+而 $u\sigma_3 u^\dagger = u(\hat{e}_3\cdot\vec{\sigma})u^\dagger = (R(u)\hat{e}_3)\cdot\vec{\sigma}$，故
+\[
+    \big(R(u)\hat{e}_1 \times R(u)\hat{e}_2\big)\cdot\vec{\sigma} = (\vec{c}_1 \times \vec{c}_2)\cdot\vec{\sigma} = \big(R(u)\hat{e}_3\big)\cdot\vec{\sigma},
+\]
+即式 \eqref{eq:right-hand} 成立。所以 $\det R(u) = +1$，结合 $R(u) \in \OO(3)$ 于是 $R(u) \in \SO(3)$。
+
+\subsubsection{\texorpdfstring{同态性：$R(u_1 u_2) = R(u_1) R(u_2)$}{同态性：R(u1 u2) = R(u1) R(u2)}}\label{subsubsec:hom}
+
+欲证 $R(u_1 u_2) = R(u_1) R(u_2)$。对 $\forall u_1, u_2 \in \SU(2)$ 与 $\forall \vec{x} \in \R^3$，连续两次应用式 \eqref{eq:R-def}：
+\[
+\begin{aligned}
+    \big(R(u_1 u_2)\vec{x}\big)\cdot\vec{\sigma}
+    &= (u_1 u_2)(\vec{x}\cdot\vec{\sigma})(u_1 u_2)^\dagger
+     = u_1\Big(u_2(\vec{x}\cdot\vec{\sigma})u_2^\dagger\Big)u_1^\dagger \\
+    &= u_1\Big(\big(R(u_2)\vec{x}\big)\cdot\vec{\sigma}\Big)u_1^\dagger
+     = \big(R(u_1)R(u_2)\vec{x}\big)\cdot\vec{\sigma}.
+\end{aligned}
+\]
+由 $h$ 的单射性，对一切 $\vec{x} \in \R^3$ 有 $R(u_1 u_2)\vec{x} = R(u_1)R(u_2)\vec{x}$，故 $R(u_1 u_2) = R(u_1)R(u_2)$。
+
+% ====================================================================
+% 4. 探究 ker R 与 im R 的性质
+% ====================================================================
+\section{\texorpdfstring{探究 $\ker R$ 与 $\im R$ 的性质}{探究 ker R 与 im R 的性质}}\label{sec:ker-im}
+
+\subsection{\texorpdfstring{证明 $\ker R = \{\id_2, -\id_2\} \cong \Z_2$}{证明 ker R = \{1, -1\} ≅ Z2}}\label{subsec:ker}
+
+按核的定义与式 \eqref{eq:R-def}，有
+\[
+    u \in \ker R \;\Longleftrightarrow\; R(u) = \id_3
+    \;\Longleftrightarrow\; u\sigma_j u^\dagger = \sigma_j \quad (j=1,2,3)
+    \;\Longleftrightarrow\; u\sigma_j = \sigma_j u \quad (j=1,2,3).
+\]
+直接设 $u = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \SU(2)$，用 $u\sigma_j = \sigma_j u$ 求解：
+\begin{itemize}
+    \item 取 $j=3$：$\begin{pmatrix} a & -b \\ c & -d \end{pmatrix} = \begin{pmatrix} a & b \\ -c & -d \end{pmatrix} \implies b = c = 0$；
+    \item 取 $j=1$（或 $j=2$）：$\begin{pmatrix} 0 & a \\ d & 0 \end{pmatrix} = \begin{pmatrix} 0 & d \\ a & 0 \end{pmatrix} \implies a = d$，故 $u = a\id_2$。
+\end{itemize}
+由于 $u \in \SU(2)$ 满足 $\det u = a^2 = 1$（同时自动满足 $uu^\dagger = |a|^2\id_2 = \id_2$），故 $a = \pm 1$。
+
+反过来，显然 $(\pm \id_2)(\vec{x}\cdot\vec{\sigma})(\pm \id_2)^\dagger = \vec{x}\cdot\vec{\sigma}$，故 $\pm\id_2$ 确在核中。因此
+\begin{equation}\label{eq:ker-R}
+    \ker R = \{\id_2, -\id_2\} \cong \Z_2.
+\end{equation}
+
+\subsection{\texorpdfstring{证明 $\im R = \SO(3)$（满射性）}{证明 im R = SO(3)（满射性）}}\label{subsec:surj}
+
+\textbf{思路}：先构造 $\SO(3)$ 的一般形式，然后直接找原像。下面给出两种经典参数化证明：
+\begin{enumerate}
+    \item \hyperref[subsubsec:euler]{欧拉角参数化}；
+    \item \hyperref[subsubsec:aa]{轴角（AA）参数化}。
+\end{enumerate}
+
+\subsubsection{欧拉角证明}\label{subsubsec:euler}
+
+定义两个绕坐标轴旋转的矩阵：
+\[
+    R_3(\theta) := \begin{pmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad
+    R_2(\beta) := \begin{pmatrix} \cos\beta & 0 & \sin\beta \\ 0 & 1 & 0 \\ -\sin\beta & 0 & \cos\beta \end{pmatrix}.
+\]
+由 \hyperref[app:euler]{Appendix~\ref{app:euler}} 的\hyperlink{lem:euler}{\textbf{引理 B.1（$\SO(3)$ 的欧拉角分解）}}知，对 $\forall A \in \SO(3)$，存在 $\alpha, \gamma \in [0, 2\pi)$ 和 $\beta \in [0, \pi]$，使得
+\[
+    A = R_3(\alpha)\,R_2(\beta)\,R_3(\gamma).
+\]
+由于 $R$ 是群同态，因此只要找出 $R_3(\theta)$ 和 $R_2(\beta)$ 的原像即可。
+
+\begin{itemize}
+    \item \textbf{$R_3(\theta)$ 的原像}：取 $u_3(\theta) := \begin{pmatrix} e^{-i\theta/2} & 0 \\ 0 & e^{i\theta/2} \end{pmatrix}$。直接验证 $u_3(\theta) u_3(\theta)^\dagger = \id_2$ 且 $\det u_3(\theta) = 1$，故 $u_3(\theta) \in \SU(2)$。逐个计算 $u_3(\theta)\sigma_j u_3(\theta)^\dagger$：
+    \[
+        u_3(\theta)\sigma_1 u_3(\theta)^\dagger = \begin{pmatrix} 0 & e^{-i\theta} \\ e^{i\theta} & 0 \end{pmatrix} = \cos\theta\,\sigma_1 + \sin\theta\,\sigma_2,
+    \]
+    \[
+        u_3(\theta)\sigma_2 u_3(\theta)^\dagger = \begin{pmatrix} 0 & -i e^{-i\theta} \\ i e^{i\theta} & 0 \end{pmatrix} = -\sin\theta\,\sigma_1 + \cos\theta\,\sigma_2, \qquad
+        u_3(\theta)\sigma_3 u_3(\theta)^\dagger = \sigma_3.
+    \]
+    按列读出矩阵元，即得 $R\big(u_3(\theta)\big) = R_3(\theta)$。
+
+    \item \textbf{$R_2(\beta)$ 的原像}：同理可找出 $u_2(\beta) := \begin{pmatrix} \cos\frac{\beta}{2} & -\sin\frac{\beta}{2} \\ \sin\frac{\beta}{2} & \cos\frac{\beta}{2} \end{pmatrix} \in \SU(2)$。逐个计算 $u_2(\beta)\sigma_j u_2(\beta)^\dagger$（利用倍角公式 $\cos^2\frac{\beta}{2}-\sin^2\frac{\beta}{2} = \cos\beta$、$2\sin\frac{\beta}{2}\cos\frac{\beta}{2} = \sin\beta$）：
+    \[
+    \begin{aligned}
+        u_2(\beta)\sigma_1 u_2(\beta)^\dagger &= \cos\beta\,\sigma_1 - \sin\beta\,\sigma_3, \qquad
+        u_2(\beta)\sigma_2 u_2(\beta)^\dagger = \sigma_2, \\
+        u_2(\beta)\sigma_3 u_2(\beta)^\dagger &= \sin\beta\,\sigma_1 + \cos\beta\,\sigma_3,
+    \end{aligned}
+    \]
+    按列读出矩阵元，即得 $R\big(u_2(\beta)\big) = R_2(\beta)$。
+\end{itemize}
+
+因为 $R$ 是群同态，令 $u := u_3(\alpha) u_2(\beta) u_3(\gamma) \in \SU(2)$，则
+\[
+    R\big(u_3(\alpha) u_2(\beta) u_3(\gamma)\big)
+    = R\big(u_3(\alpha)\big) R\big(u_2(\beta)\big) R\big(u_3(\gamma)\big)
+    = R_3(\alpha) R_2(\beta) R_3(\gamma) = A,
+\]
+从而 $R$ 是满射。
+
+\newpage
+\begin{notebox}{讨论：回忆 $\SU(2)$ 的一般参数化与几何图像}
+上面找到的原像对应关系是：
+\[
+    A = R_3(\alpha) R_2(\beta) R_3(\gamma) \;\longmapsto\; u_3(\alpha) u_2(\beta) u_3(\gamma).
+\]
+回忆 $\SU(2)$ 的欧拉角一般参数化方法：
+\begin{equation}\label{eq:su2-euler}
+    u(\alpha, \beta, \gamma)
+    = e^{-\frac{i}{2}\alpha\sigma_3}\, e^{-\frac{i}{2}\beta\sigma_2}\, e^{-\frac{i}{2}\gamma\sigma_3}
+    = \begin{pmatrix}
+        e^{-\frac{i}{2}(\alpha+\gamma)}\cos\frac{\beta}{2} & -e^{-\frac{i}{2}(\alpha-\gamma)}\sin\frac{\beta}{2} \\[4pt]
+        e^{\frac{i}{2}(\alpha-\gamma)}\sin\frac{\beta}{2}  & e^{\frac{i}{2}(\alpha+\gamma)}\cos\frac{\beta}{2}
+    \end{pmatrix}.
+\end{equation}
+在 $\SO(3)$ 中，$\alpha, \gamma \in [0, 2\pi)$、$\beta \in [0, \pi]$。但是在 $\SU(2)$ 中，$\alpha$ 和 $\gamma$ 中的其中一个角度还可以再扩大 $2$ 倍，例如取 $\gamma \in [0, 4\pi)$——因为当 $\gamma \mapsto \gamma + 2\pi$ 时，$R_3(\gamma)$ 不变，而 $u(\alpha, \beta, \gamma + 2\pi) = -u(\alpha, \beta, \gamma)$，恰好遍历同一旋转的两个原像 $\pm u$。
+
+几何上，$\SU(2) = \left\{\begin{pmatrix} z & -\bar{w} \\ w & \bar{z} \end{pmatrix} \;\middle|\; |z|^2 + |w|^2 = 1 \right\}$ 同胚于三维球面 $S^3$，而同态 $R$ 将每对对跖点 $u$ 与 $-u$ 映到 $\SO(3)$ 中的同一个旋转：
+
+\begin{center}
+\begin{tikzpicture}[scale=1.02, >=Stealth]
+    % 球体羊皮纸浅底与上半球手绘斜线阴影
+    \fill[ParchmentBg!90!white] (0,0) circle (1.85);
+    \begin{scope}
+        \clip (-1.85,0) arc (180:360:1.85 and 0.46) -- (1.85,0) arc (0:180:1.85) -- cycle;
+        \fill[InkIndigo!12] (-2,-2) rectangle (2,2);
+        \pattern[pattern=north east lines, pattern color=InkIndigo!36] (-2,-2) rectangle (2,2);
+    \end{scope}
+
+    % 球面外轮廓（手绘钢笔微颤）
+    \draw[thick, InkIndigo, decorate, decoration={random steps, segment length=10pt, amplitude=0.22pt}]
+        (0,0) circle (1.85);
+    % 赤道：后半虚线，前半实线
+    \draw[dashed, InkTeal!85, line width=0.8pt] (1.85,0) arc (0:180:1.85 and 0.46);
+    \draw[thick, InkTeal] (-1.85,0) arc (180:360:1.85 and 0.46);
+
+    % 球心与对跖点连线
+    \coordinate (O) at (0,0);
+    \coordinate (U) at (58:1.85);
+    \coordinate (MU) at (238:1.85);
+    \draw[thick, InkSepia, dashed] (MU) -- (O);
+    \draw[thick, InkSepia] (O) -- (U);
+    \fill[InkIndigo] (O) circle (1.6pt);
+    \fill[InkSepia] (U) circle (2.6pt) node[above right, font=\small\bfseries, text=InkSepia] {$u$};
+    \fill[InkSepia] (MU) circle (2.6pt) node[below left, font=\small\bfseries, text=InkSepia] {$-u$};
+
+    % 标注说明
+    \node[anchor=east, font=\small\bfseries, text=InkIndigo] at (-1.40, 1.74) {$S^3 \cong \SU(2)$};
+    \draw[->, thick, InkIndigo!85] (1.12, 1.12) to[bend left=14] (2.48, 1.02);
+    \node[anchor=west, align=left, font=\small, text=InkDark] at (2.58, 0.92)
+        {上半空间（对应 $[0,2\pi)$ 范围）\\可以视作到 $\SO(3)$ 的一个一一映射\\[-1pt]{\footnotesize\color{MutedSepia}（注：赤道边界上的对跖点 $\pm u$ 仍需粘合）}};
+
+    \draw[->, thick, InkSepia] (0.55, -0.92) to[bend right=15] (2.48, -0.82);
+    \node[anchor=west, align=left, font=\small, text=InkDark] at (2.58, -0.82)
+        {对跖点 $u$ 与 $-u$ 满足 $R(u)=R(-u)$，\\故 $\SO(3) \cong S^3 / \{u \sim -u\} \cong \R\mathrm{P}^3$};
+\end{tikzpicture}
+\end{center}
+\end{notebox}
+
+\subsubsection{轴角（AA）参数化}\label{subsubsec:aa}
+
+思路与上面类似：先导出 $\SO(3)$ 的轴--角一般形式，再直接构造原像并验证。
+
+\textbf{第一步：先参数化 $A \in \SO(3)$}。
+\begin{enumerate}
+    \item 先证明 $\forall A \in \SO(3)$ 可\textbf{“取出”一个旋转轴 $\hat{n}$}，即 $\exists \hat{n} \in \R^3$（$\|\hat{n}\|=1$）使得 $A\hat{n} = \hat{n}$（存在 $+1$ 特征值）：
+    \[
+    \begin{aligned}
+        \det(A - \id_3)
+        &= \det(A - A A^\T) = \det A \cdot \det(\id_3 - A^\T) \\
+        &= \det(\id_3 - A) = (-1)^3 \det(A - \id_3) = -\det(A - \id_3),
+    \end{aligned}
+    \]
+    故 $\det(A - \id_3) = 0$，即 $+1$ 必是 $A$ 的特征值。
+
+    \item 以 $\hat{n}$ 为一个基作施密特正交化（构建右手系）$\{\hat{e}'_1, \hat{e}'_2, \hat{n}\}$，满足 $\hat{n} \times \hat{e}'_1 = \hat{e}'_2$，$\hat{n} \times \hat{e}'_2 = -\hat{e}'_1$。
+
+    \begin{center}
+    \begin{tikzpicture}[scale=1.0, >=Stealth]
+        \coordinate (O) at (0,0);
+        % 垂直平面示意（羊皮纸浅青手绘框）
+        \fill[InkTeal!11] (-1.9,-0.45) -- (0.8,-0.75) -- (2.1,0.45) -- (-0.6,0.75) -- cycle;
+        \draw[ParchmentRule, decorate, decoration={random steps, segment length=10pt, amplitude=0.25pt}]
+            (-1.9,-0.45) -- (0.8,-0.75) -- (2.1,0.45) -- (-0.6,0.75) -- cycle;
+        % 坐标轴
+        \draw[->, very thick, InkIndigo] (O) -- (0, 1.95) node[above] {$\hat{n}$};
+        \draw[->, very thick, InkTeal] (O) -- (-1.25, -0.55) node[below left] {$\hat{e}'_1$};
+        \draw[->, very thick, InkTeal] (O) -- (1.45, -0.25) node[right] {$\hat{e}'_2$};
+        % 旋转后的 e1'
+        \draw[->, thick, InkSepia, dashed] (O) -- (0.25, -0.52) node[below right, font=\small] {$A\hat{e}'_1$};
+        % 转角弧线
+        \draw[->, thick, InkSepia] (-0.58,-0.25) to[bend right=28] node[below, font=\footnotesize] {$\theta$} (0.12,-0.26);
+        % 平面标签
+        \node[font=\footnotesize, text=InkTeal] at (1.55, 0.42) {$\hat{n}^\perp$};
+    \end{tikzpicture}
+    \end{center}
+
+    因 $A \in \SO(3)$ 固定 $\hat{n}$ 且保内积、保行列式为 $+1$，它在基 $\{\hat{e}'_1, \hat{e}'_2, \hat{n}\}$（按顺序）下的矩阵具有分块形式：
+    \[
+        A = \begin{pmatrix} M & 0 \\ 0 & 1 \end{pmatrix}
+          = \begin{pmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad M \in \SO(2),
+    \]
+    即
+    \[
+        A\hat{n} = \hat{n}, \qquad
+        A\hat{e}'_1 = \cos\theta\,\hat{e}'_1 + \sin\theta\,\hat{e}'_2, \qquad
+        A\hat{e}'_2 = -\sin\theta\,\hat{e}'_1 + \cos\theta\,\hat{e}'_2.
+    \]
+\end{enumerate}
+
+\textbf{第二步：找原像——直接构造矩阵并验证 $u \in \SU(2)$ 与 $R(u) = A$}。
+
+记 $\hat{n} = (n_1, n_2, n_3)$（$\sum n_i^2 = 1$），直接构造矩阵：
+\begin{equation}\label{eq:su2-aa}
+    u := \cos\frac{\theta}{2}\,\id_2 - i\sin\frac{\theta}{2}\,(\hat{n}\cdot\vec{\sigma})
+       = \begin{pmatrix}
+           \cos\frac{\theta}{2} - i n_3\sin\frac{\theta}{2} & (-i n_1 - n_2)\sin\frac{\theta}{2} \\[4pt]
+           (-i n_1 + n_2)\sin\frac{\theta}{2}              & \cos\frac{\theta}{2} + i n_3\sin\frac{\theta}{2}
+       \end{pmatrix}.
+\end{equation}
+
+\begin{enumerate}
+    \item \textbf{验证 $u \in \SU(2)$}：
+    因为三个 Pauli 矩阵均为厄米矩阵，有 $(\hat{n}\cdot\vec{\sigma})^\dagger = \hat{n}\cdot\vec{\sigma}$，且由\hyperlink{lem:pauli}{引理 A.1} 有 $(\hat{n}\cdot\vec{\sigma})^2 = \|\hat{n}\|^2\id_2 = \id_2$。由此：
+    \[
+        u^\dagger = \cos\frac{\theta}{2}\,\id_2 + i\sin\frac{\theta}{2}\,(\hat{n}\cdot\vec{\sigma}),
+        \qquad
+        u u^\dagger = \left(\cos^2\frac{\theta}{2} + \sin^2\frac{\theta}{2}\right)\id_2 = \id_2.
+    \]
+    同时直接展开二阶行列式：
+    \[
+        \det u = \cos^2\frac{\theta}{2} + n_3^2\sin^2\frac{\theta}{2} + (n_1^2 + n_2^2)\sin^2\frac{\theta}{2}
+               = \cos^2\frac{\theta}{2} + \|\hat{n}\|^2\sin^2\frac{\theta}{2} = 1.
+    \]
+    故 $u \in \SU(2)$。
+
+    \item \textbf{验证 $R(u) = A$}：只需在基 $\{\hat{e}'_1, \hat{e}'_2, \hat{n}\}$ 上验证 $u(\vec{x}\cdot\vec{\sigma})u^\dagger = (A\vec{x})\cdot\vec{\sigma}$：
+    \begin{itemize}
+        \item 对 $\vec{x} = \hat{n}$：$u$ 与 $\hat{n}\cdot\vec{\sigma}$ 对易，故
+        \[
+            u(\hat{n}\cdot\vec{\sigma})u^\dagger = (\hat{n}\cdot\vec{\sigma})\,u u^\dagger = \hat{n}\cdot\vec{\sigma} = (A\hat{n})\cdot\vec{\sigma}.
+        \]
+        \item 对任意 $\vec{v} \perp \hat{n}$（即 $\hat{n}\cdot\vec{v} = 0$）：由\hyperlink{lem:pauli}{引理 A.1} 得
+        \[
+            (\hat{n}\cdot\vec{\sigma})(\vec{v}\cdot\vec{\sigma}) = i(\hat{n}\times\vec{v})\cdot\vec{\sigma} = -(\vec{v}\cdot\vec{\sigma})(\hat{n}\cdot\vec{\sigma}),
+        \]
+        故 $(\vec{v}\cdot\vec{\sigma})u^\dagger = u(\vec{v}\cdot\vec{\sigma})$。于是
+        \[
+        \begin{aligned}
+            u(\vec{v}\cdot\vec{\sigma})u^\dagger
+            &= u^2(\vec{v}\cdot\vec{\sigma})
+             = \Big(\cos\theta\,\id_2 - i\sin\theta\,(\hat{n}\cdot\vec{\sigma})\Big)(\vec{v}\cdot\vec{\sigma}) \\
+            &= \cos\theta\,(\vec{v}\cdot\vec{\sigma}) - i\sin\theta\cdot i(\hat{n}\times\vec{v})\cdot\vec{\sigma} \\
+            &= \big(\cos\theta\,\vec{v} + \sin\theta\,(\hat{n}\times\vec{v})\big)\cdot\vec{\sigma}.
+        \end{aligned}
+        \]
+        分别代入 $\vec{v} = \hat{e}'_1$（$\hat{n}\times\hat{e}'_1 = \hat{e}'_2$）与 $\vec{v} = \hat{e}'_2$（$\hat{n}\times\hat{e}'_2 = -\hat{e}'_1$），立即得
+        \[
+            u(\hat{e}'_1\cdot\vec{\sigma})u^\dagger = (A\hat{e}'_1)\cdot\vec{\sigma}, \qquad
+            u(\hat{e}'_2\cdot\vec{\sigma})u^\dagger = (A\hat{e}'_2)\cdot\vec{\sigma}.
+        \]
+    \end{itemize}
+    线性映射 $R(u)$ 与 $A$ 在一组基上完全一致，因此 $R(u) = A$，再次证得 $R$ 为满射。
+\end{enumerate}
+
+\begin{notebox}{讨论：$2\pi$ 与 $4\pi$}
+式 \eqref{eq:su2-aa} 对应的正是 $\SU(2)$ 的\textbf{轴角参数化（AA）}：$u(\hat{n}, \theta) = \exp\!\big(-\frac{i}{2}\theta\,\hat{n}\cdot\vec{\sigma}\big) = \cos\frac{\theta}{2}\,\id_2 - i\sin\frac{\theta}{2}\,(\hat{n}\cdot\vec{\sigma})$。
+
+同时注意，在 $\SO(3)$ 中，$\theta \in [0, 2\pi)$；而在 $\SU(2)$ 中，$\theta \in [0, 4\pi)$，因为表达式里有个半角 $\frac{\theta}{2}$：
+\[
+    u(\hat{n}, 2\pi) = -\id_2 \neq \id_2, \qquad u(\hat{n}, 4\pi) = +\id_2.
+\]
+因此，$\SO(3)$ 中“绕 $\hat{n}$ 轴旋转 $\theta$ 角”的操作被嵌入（提升）到了 $\SU(2)$ 中的 $\cos\frac{\theta}{2}\,\id_2 - i\sin\frac{\theta}{2}\,(\hat{n}\cdot\vec{\sigma})$ 矩阵（在差一个整体正负号 $\pm 1$ 的意义下）。
+\end{notebox}
+
+% ====================================================================
+% 5. 满同态自然诱导短正合列
+% ====================================================================
+\section{满同态自然诱导短正合列}\label{sec:ses}
+
+汇总前面第 \ref{sec:def-hom} 节与第 \ref{sec:ker-im} 节的全部结果：我们已知满群同态
+\[
+    R : \SU(2) \longrightarrow \SO(3), \qquad u \longmapsto R(u),
+\]
+其核为式 \eqref{eq:ker-R} 给出的 $\ker R = \{\id_2, -\id_2\} \cong \Z_2$，像为 $\im R = \SO(3)$。由群的第一同构定理 $\SU(2)/\ker R \cong \im R$，可得
+\[
+    \SU(2) / \Z_2 \cong \SO(3).
+\]
+记自然嵌入单同态为 $\iota : \Z_2 \cong \{\pm\id_2\} \hookrightarrow \SU(2)$，则满同态 $R$ 自然诱导一个\textbf{短正合列}：
+\begin{equation}\label{eq:ses}
+    1 \longrightarrow \Z_2 \xrightarrow{\;\iota\;} \SU(2) \xrightarrow{\;R\;} \SO(3) \longrightarrow 1.
+\end{equation}
+（$\iota$ 为单射，$\im\iota = \{\pm\id_2\} = \ker R$，$R$ 为满射。）
+
+\subsection*{讨论相关性质（回应第 \ref{subsec:core-q} 节的核心问题）}
+
+\begin{thmbox}{性质结论：中心扩张且不分裂}
+短正合列 \eqref{eq:ses} 是一个\textbf{非分裂的中心扩张}（nonsplit central extension）：
+\begin{enumerate}
+    \item \textbf{是 central extension（中心扩张）}：
+    核 $\im\iota = \ker R = \{\pm\id_2\}$ 中的两个矩阵与 $\SU(2)$ 中任意元素 $u$ 都交换：
+    \[
+        (\pm\id_2)u = u(\pm\id_2), \qquad \forall u \in \SU(2).
+    \]
+    事实上，$\ker R = \{\pm\id_2\} = Z(\SU(2))$ 正好就是 $\SU(2)$ 的整个中心（由于 $\SU(2)$ 要求行列式为 $1$，标量矩阵 $e^{i\phi}\id_2 \in \SU(2)$ 只能取 $e^{2i\phi}=1 \implies e^{i\phi}=\pm 1$）。因为 $\im\iota \subseteq Z(\SU(2))$，故该扩张是中心扩张。
+
+    \item \textbf{不是 split extension（不分裂）}：
+    如果短正合列 \eqref{eq:ses} 分裂，则存在群同态截面 $s : \SO(3) \to \SU(2)$ 满足 $R \circ s = \mathrm{id}_{\SO(3)}$。取绕 $z$ 轴旋转 $\pi$ 的元素 $A = R_3(\pi) \in \SO(3)$，则 $A^2 = \id_3$。
+    \begin{itemize}
+        \item 若 $s$ 为群同态，必须满足 $s(A)^2 = s(A^2) = s(\id_3) = \id_2$；
+        \item 然而 $R(s(A)) = A = R_3(\pi)$ 迫使 $s(A)$ 只能取 $A$ 在 $\SU(2)$ 中的两个原像 $\pm u_3(\pi) = \mp i\sigma_3$，而两者的平方均为
+        \[
+            (\mp i\sigma_3)^2 = -\sigma_3^2 = -\id_2 \neq \id_2.
+        \]
+    \end{itemize}
+    矛盾！因此不存在同态截面 $s$，该短正合列\textbf{不分裂}。
+\end{enumerate}
+\end{thmbox}
+
+\textbf{物理注记}：正因为这个中心扩张不分裂，当我们对每个空间旋转 $g \in \SO(3)$ 挑一个原像 $U(g) \in \SU(2)$ 作用在自旋-$1/2$ 态空间 $\C^2$ 上时，乘积必然满足 $U(g)U(h) = c(g,h)U(gh)$（$c(g,h) \in \{\pm 1\}$），且这个符号障碍无法消去——这正是 $\SO(3)$ 的二维旋量表示成为\textbf{真正的射影表示}的代数根源。
+
+% ====================================================================
+% Appendix
+% ====================================================================
+\clearpage
+\appendix
+\ctexset{
+    section = {
+        name = {Appendix\ ,},
+        number = \Alph{section}
+    }
+}
+\renewcommand{\sectionmark}[1]{\markboth{Appendix\ \thesection\quad #1}{}}
+\numberwithin{equation}{section}
+
+\section{Pauli 矩阵乘积公式}\label{app:pauli}
+
+\begin{thmbox}[phantom={\hypertarget{lem:pauli}{}}]{引理 A.1（Pauli 矩阵乘积公式）}
+对任意两个实向量 $\vec{a}, \vec{b} \in \R^3$，有 $(\vec{a}\cdot\vec{\sigma})(\vec{b}\cdot\vec{\sigma}) = (\vec{a}\cdot\vec{b})\,\id_2 + i\,(\vec{a}\times\vec{b})\cdot\vec{\sigma}$。
+\end{thmbox}
+
+\textbf{证明}：直接对三个 Pauli 矩阵 $\sigma_1 = \begin{pmatrix}0&1\\1&0\end{pmatrix}$、$\sigma_2 = \begin{pmatrix}0&-i\\i&0\end{pmatrix}$、$\sigma_3 = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$ 逐项验算乘积：
+\[
+    \sigma_1^2 = \sigma_2^2 = \sigma_3^2 = \id_2, \qquad
+    \sigma_1\sigma_2 = -\sigma_2\sigma_1 = i\sigma_3, \qquad
+    \sigma_2\sigma_3 = -\sigma_3\sigma_2 = i\sigma_1, \qquad
+    \sigma_3\sigma_1 = -\sigma_1\sigma_3 = i\sigma_2,
+\]
+统一写成指标形式（采用爱因斯坦求和约定）即 $\sigma_j \sigma_k = \delta_{jk}\id_2 + i\epsilon_{jk\ell}\sigma_\ell$。直接展开乘积可得：
+\[
+    (\vec{a}\cdot\vec{\sigma})(\vec{b}\cdot\vec{\sigma})
+    = a_j b_k \sigma_j \sigma_k
+    = \delta_{jk} a_j b_k \id_2 + i\epsilon_{jk\ell} a_j b_k \sigma_\ell
+    = (\vec{a}\cdot\vec{b})\,\id_2 + i\,(\vec{a}\times\vec{b})\cdot\vec{\sigma}. \qquad \square
+\]
+
+\section{\texorpdfstring{$\SO(3)$ 的欧拉角分解}{SO(3) 的欧拉角分解}}\label{app:euler}
+
+\begin{thmbox}[phantom={\hypertarget{lem:euler}{}}]{引理 B.1（$\SO(3)$ 的欧拉角定理）}
+对任意 $A \in \SO(3)$，存在 $\alpha, \gamma \in [0, 2\pi)$ 和 $\beta \in [0, \pi]$，使得 $A = R_3(\alpha)\,R_2(\beta)\,R_3(\gamma)$，其中
+\[
+    R_3(\theta) = \begin{pmatrix}\cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1\end{pmatrix}, \qquad
+    R_2(\beta) = \begin{pmatrix}\cos\beta & 0 & \sin\beta \\ 0 & 1 & 0 \\ -\sin\beta & 0 & \cos\beta\end{pmatrix}.
+\]
+\end{thmbox}
+
+\textbf{证明}：
+\begin{enumerate}
+    \item \textbf{用球坐标拉回第三轴}：记 $\vec{w} := A\hat{e}_3 = (w_1, w_2, w_3)^\T$。因 $A \in \SO(3)$ 保范数，有 $w_1^2 + w_2^2 + w_3^2 = \|\hat{e}_3\|^2 = 1$，故存在唯一 $\beta \in [0, \pi]$ 使 $w_3 = \cos\beta$，且 $\sin\beta = \sqrt{w_1^2 + w_2^2} \ge 0$。若 $\sin\beta = 0$ 则取 $\alpha = 0$；若 $\sin\beta > 0$，则存在唯一 $\alpha \in [0, 2\pi)$ 使 $w_1 = \cos\alpha\sin\beta$、$w_2 = \sin\alpha\sin\beta$。统一写作
+    \[
+        A\hat{e}_3 = (\cos\alpha\sin\beta,\;\; \sin\alpha\sin\beta,\;\; \cos\beta)^\T.
+    \]
+    令 $Q := R_3(\alpha) R_2(\beta) \in \SO(3)$，直接计算得
+    \[
+        Q\hat{e}_3 = R_3(\alpha)(\sin\beta, 0, \cos\beta)^\T = (\cos\alpha\sin\beta,\; \sin\alpha\sin\beta,\; \cos\beta)^\T = A\hat{e}_3.
+    \]
+
+    \item \textbf{归结为平面旋转 $R_3(\gamma)$}：令 $B := Q^{-1}A \in \SO(3)$，则 $B\hat{e}_3 = \hat{e}_3$。由此 $B$ 的第三列为 $(0,0,1)^\T$；又因 $B$ 保内积，对 $j=1,2$ 有
+    \[
+        B_{3j} = \hat{e}_3 \cdot (B\hat{e}_j) = (B\hat{e}_3) \cdot (B\hat{e}_j) = \hat{e}_3 \cdot \hat{e}_j = 0,
+    \]
+    故 $B$ 的第三行为 $(0,0,1)$，即 $B = \begin{pmatrix} M & 0 \\ 0 & 1 \end{pmatrix}$，其中 $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 满足 $M^\T M = \id_2$ 且 $\det M = \det B = 1$：
+    \[
+        a^2 + c^2 = 1, \qquad b^2 + d^2 = 1, \qquad ab + cd = 0, \qquad ad - bc = 1.
+    \]
+    由 $a^2 + c^2 = 1$ 取 $\gamma \in [0, 2\pi)$ 使 $a = \cos\gamma,\; c = \sin\gamma$；再由正交性与 $\det M = +1$ 唯一确定 $b = -\sin\gamma,\; d = \cos\gamma$。因此 $B = R_3(\gamma)$，从而
+    \[
+        A = Q B = R_3(\alpha)\,R_2(\beta)\,R_3(\gamma). \qquad \square
+    \]
+\end{enumerate}
+
+\end{document}
