@@ -7,7 +7,9 @@
 ## 零、前置工具箱（考场自包含小抄）
 
 1. **多元换元与雅可比矩阵**：  
-   对映射 $y = F(x)$（$x, y \in \mathbb{R}^d$），**雅可比矩阵** $J_F(x)$ 的第 $(i,j)$ 个元素为 $\dfrac{\partial F_i}{\partial x_j}$。换元公式为：
+   对坐标变换 $y = F(x)$，其中 $x = (x_1, \dots, x_d)$、$y = (y_1, \dots, y_d) \in \mathbb{R}^d$，**雅可比矩阵** $J_F(x)$ 是由各分量偏导排成的 $d \times d$ 矩阵（行对应新坐标分量，列对应旧坐标分量）：
+   $$J_F(x) = \frac{\partial(y_1, \dots, y_d)}{\partial(x_1, \dots, x_d)} = \begin{pmatrix} \dfrac{\partial y_1}{\partial x_1} & \cdots & \dfrac{\partial y_1}{\partial x_d} \\ \vdots & \ddots & \vdots \\ \dfrac{\partial y_d}{\partial x_1} & \cdots & \dfrac{\partial y_d}{\partial x_d} \end{pmatrix}.$$
+   换元公式为：
    $$\int f(y)\,dy = \int f(F(x))\,|\det J_F(x)|\,dx.$$
 2. **泡利矩阵与 $SU(2)$ 指数公式**：
    $$\sigma_1 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad \sigma_2 = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \quad \sigma_3 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad e^{-i\theta\sigma_k/2} = \cos\frac{\theta}{2}\,I - i\sin\frac{\theta}{2}\,\sigma_k.$$
@@ -27,8 +29,8 @@
 ### 考点 1：定义、紧性与三大不变性
 
 #### 1. 什么是 Haar 测度？
-把它当成**有限群平均 $\frac{1}{|G|}\sum_{g\in G} f(g)$ 在连续群上的推广**。
-* **左 Haar 测度**：群 $G$ 上的正测度 $\mu$，满足对任意 $h \in G$ 和（连续紧支）函数 $f$：
+把它当成**有限群平均 $\frac{1}{|G|}\sum_{g\in G} f(g)$ 在连续群上的推广**，其中 $f: G \to \mathbb{C}$（或 $\mathbb{R}$）是定义在群 $G$ 上的函数（例如特征标 $\chi(g)$、表示矩阵元 $D_{ij}(g)$；若 $f$ 取矩阵/算符值，则理解为逐元素积分）。
+* **左 Haar 测度**：群 $G$ 上的正测度 $\mu$，满足对任意 $h \in G$ 和（连续紧支）函数 $f: G \to \mathbb{C}$：
   $$\int_G f(hg)\,d\mu(g) = \int_G f(g)\,d\mu(g).$$
 * **右 Haar 测度**：满足 $\int_G f(gh)\,d\mu(g) = \int_G f(g)\,d\mu(g)$。
 * 在局部坐标 $q = (q_1, \dots, q_d)$ 下，Haar 测度写成带正权重（密度）的积分微元：
@@ -59,18 +61,22 @@ $$\int_G f(hg)\,dg = \int_G f(gh)\,dg = \int_G f(g^{-1})\,dg = \int_G f(g)\,dg.$
 
 ### 考点 2：用雅可比行列式求 Haar 测度密度（高频计算）
 
-设群 $G$ 用实坐标 $x \in \mathbb{R}^d$ 参数化，单位元对应 $e$，测度写作 $d\mu(x) = w(x)\,dx$（$w(x) > 0$）。
+在做具体计算时，我们把抽象群上的积分转化为 $\mathbb{R}^d$ 上的普通多重积分，先明确三个记号的含义：
+* **用实坐标 $x \in \mathbb{R}^d$ 参数化群 $G$**：意思是用 $d$ 个实数 $x = (x_1, \dots, x_d) \in U \subseteq \mathbb{R}^d$ 给群中每个元素唯一“编号”，记该群元素为 $g(x) \in G$，并记单位元 $e \in G$ 对应的坐标为 $x_e \in U$。
+  * *例*：对 $G = \mathbb{C}^\times$，用 2 个实数 $x = (x_1, x_2) \in \mathbb{R}^2 \setminus \{(0,0)\}$ 表示群元 $g(x) = x_1 + ix_2$，单位元坐标 $x_e = (1, 0)$；对仿射群，用 $(a, b)$ 表示矩阵 $\begin{pmatrix} a & b \\ 0 & 1 \end{pmatrix}$，单位元坐标 $x_e = (1, 0)$。
+* **密度函数 $w(x)$ 是什么对象**：$w: U \to \mathbb{R}_{>0}$ 是一个**正实值标量函数**（每个坐标点 $x$ 对应一个**正实数**，类似极坐标 $r\,dr\,d\theta$ 里的 $r$ 或球坐标里的 $\sin\beta$）。Haar 测度在实坐标下写作 $d\mu(x) = w(x)\,dx$（其中 $dx = dx_1\cdots dx_d$ 是 $d$ 维欧氏体积微元），即 $\int_G f(g)\,d\mu(g) = \int_U f(g(x))\,w(x)\,dx$。
+* **坐标下的左乘映射 $L_a$（及 $a$ 是什么对象）**：固定一个群元素 $g(a) \in G$，其中 **$a \in U \subseteq \mathbb{R}^d$ 是这个固定群元素的实坐标**。用 $g(a)$ 左乘任意群元素 $g(x) \in G$，得到新群元素 $g(a)\cdot g(x) = g(y) \in G$，对应的坐标变换 $y = L_a(x)$（映射 $L_a: U \to U \subseteq \mathbb{R}^d$）就称为坐标下的**左乘映射**。由于 $g(a)\cdot e = g(a)$，恒有 $L_a(x_e) = a$。
 
 #### 万能公式（两步秒杀 + 2 行推导）
-1. 写出**左乘映射** $y = L_a(x) = a \cdot x$，计算它的实雅可比矩阵 $J_{L_a}(x) = \dfrac{\partial(a\cdot x)}{\partial x}$ 及其行列式的绝对值 $|\det J_{L_a}(x)|$。
-2. **推导（忘公式时现场 2 行推出）**：在 $\int f(y)w(y)\,dy$ 中做换元 $y = ax$，得 $dy = |\det J_{L_a}(x)|\,dx$，于是
-   $$\int f(y)w(y)\,dy = \int f(ax)\,w(ax)\,|\det J_{L_a}(x)|\,dx.$$
-   要使它对任意 $f$ 都等于 $\int f(ax)w(x)\,dx$（左不变性），被积权重必须逐点相等：
-   $$w(ax)\,|\det J_{L_a}(x)| = w(x).$$
-   **取 $x = e$（单位元）**，立刻解出密度（差一个整体正常数 $w(e)$）：
-   $$\boxed{w_L(a) = \frac{w_L(e)}{|\det J_{L_a}(e)|}}$$
-3. 同理，对**右乘映射** $R_a(x) = x \cdot a$，右不变测度密度为：
-   $$\boxed{w_R(a) = \frac{w_R(e)}{|\det J_{R_a}(e)|}}$$
+1. 固定群元坐标 $a \in U$，写出坐标下的**左乘映射** $y = L_a(x)$，计算它的 $d \times d$ 实雅可比矩阵 $J_{L_a}(x) = \dfrac{\partial y}{\partial x}$ 及其行列式的绝对值 $|\det J_{L_a}(x)|$。
+2. **推导（忘公式时现场 2 行推出）**：在 $\int_U f(g(y))\,w(y)\,dy$ 中做多元换元 $y = L_a(x)$，得 $dy = |\det J_{L_a}(x)|\,dx$，于是
+   $$\int_U f(g(y))\,w(y)\,dy = \int_U f\big(g(L_a(x))\big)\,w(L_a(x))\,|\det J_{L_a}(x)|\,dx = \int_U f\big(g(a)\,g(x)\big)\,w(L_a(x))\,|\det J_{L_a}(x)|\,dx.$$
+   要使它对任意 $f$ 都等于 $\int_U f\big(g(a)\,g(x)\big)\,w(x)\,dx$（左不变性），被积权重必须逐点相等：
+   $$w(L_a(x))\,|\det J_{L_a}(x)| = w(x).$$
+   **取 $x = x_e$**（单位元坐标，此时 $L_a(x_e) = a$），立刻解出任意坐标 $a$ 处的密度函数（差一个整体正常数 $w_L(x_e) > 0$）：
+   $$\boxed{w_L(a) = \frac{w_L(x_e)}{|\det J_{L_a}(x_e)|}}$$
+3. 同理，对由 $g(x)\cdot g(a) = g(R_a(x))$ 定义的坐标**右乘映射** $R_a: U \to U$（满足 $R_a(x_e) = a$），右不变测度密度为：
+   $$\boxed{w_R(a) = \frac{w_R(x_e)}{|\det J_{R_a}(x_e)|}}$$
 
 #### 速查表
 | 群 $G$ | 左 Haar 测度 | 右 Haar 测度 |
