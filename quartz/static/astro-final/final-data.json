@@ -10744,19 +10744,19 @@
       "sources": [
         {
           "file": "07_第七章_宇宙学.pdf",
-          "page": 94,
+          "page": 135,
           "kind": "PDF课件",
           "label": "第七章",
-          "quote": "94 随动坐标距离是不可测量的，真实可测的距离都是在惯 性系中进行的。 固有距离（Proper distance）: the distance measured by the travel time of a light ray ？ 1 2 0 ( ) 1 1 pro r p D cd a t kr t dr − = =  随动距离（Co-moving distance）: 1r Dcom = dDprop = a(t) dDcom       + + − − = 2 2 2 2 2 2 2 2 2 2 2 ) ( sin 1 ) (    d r d r kr dr t a dt c ds proper distance today is comoving distance 取k = 0看 晕 physical coordinate comoving coordinate",
-          "asset": "sources/202612-ch07-p94.webp"
+          "quote": "135 the current age of the Universe 0 1 0 0 1 1 0 1 1 1 1 1 ( ) t a z t a t        − = = −= −= −",
+          "asset": "sources/202612-ch07-p135.webp"
         },
         {
           "file": "07_第七章_宇宙学.pdf",
-          "page": 95,
+          "page": 147,
           "kind": "PDF课件",
           "label": "第七章",
-          "quote": "小游戏 思考：蚂蚁与橡皮绳悖论 一只蚂蚁以每秒1厘米的匀速度沿着一根长为100米的橡皮绳由一端向另一端爬行， 若蚂蚁每爬过1秒钟，橡皮绳就拉长100米。 • 问： 蚂蚁能否爬到橡皮绳的另一端？ 若能，需要走多长时间？ 蚂蚁走过的真实距离为多少？ 最终绳子的长度为多少？ 思想实验：蚂蚁与橡皮筋 代表宇宙空间 代表那束光 蚂蚁爬行时，橡皮筋本身在被拉伸（宇宙空间在膨胀）",
-          "asset": "sources/202612-ch07-p95.webp"
+          "quote": "147 • 与Euclidean时空不一样，根据距离不同的定义，采取不同的测 量方式，在弯曲时空中给出的距离结果不再是唯一的。 • 不同的距离 – 固有距离( Dprop ) – 随动距离( Dcom ) – 视差距离( Dp ) – 光度距离( DL ) http://en.wikipedia.org/wiki/Luminosity_distance – 角直径距离( DA ) – 自行距离( DM ) 在某一固定宇宙时刻t，观测者与天体之间的瞬时真实物理距离。 cdt dDprop − = cdt t a dDcom ) ( 1 − − = 参见Weinberg 宇宙学 are defined in analogy to the relation in Euclidean space 扣除宇宙膨胀效应后，随时间保持不变的“坐标距离”。 希望大家将来有机会补充完成",
+          "asset": "sources/202612-ch07-p147.webp"
         },
         {
           "file": "07_第七章_宇宙学.pdf",
@@ -11957,11 +11957,11 @@
       "sources": [
         {
           "file": "07_第七章_宇宙学.pdf",
-          "page": 90,
+          "page": 99,
           "kind": "PDF课件",
           "label": "第七章",
-          "quote": "90 作业 Consider the surface of a two-dimensional sphere of radius R, staying with the two-dimensional analogy to the real Universe. Suppose that galaxies are distributed evenly in such a universe, with a number density n per unit area. Show that the total number N of galaxies inside a radius r is given by Expand this for r ≪R to show that the lat space result that the number is nπr 2 is recovered (remember we are working in only two dimensions). Do you see more or fewer galaxies out to the same radius, if the Universe is spherical rather than fl",
-          "asset": "sources/202612-ch07-p90.webp"
+          "quote": "99 Limitations of Hubble’s Law 局部运动与宇宙膨胀 无法区分红移原因 非宇宙膨胀运动：星系之 间的引力相互作用可能导 致它们相互绕行，由此产 生的红移或蓝移与宇宙膨 胀无关。 对孤立星系的适用性 再回哈勃定律 prop prop r t H t v ) ( ) ( = 星系除了参与宇宙的整体膨胀（产生 宇宙学红移）外，还拥有自身的本动 速度。 即使是某些遥远的（自身的引力相互 作用显著的）星系或天体系统，哈勃 定律也可能不适用或需要谨慎修正。",
+          "asset": "sources/202612-ch07-p99.webp"
         }
       ],
       "note": "现有页码覆盖相关基础；题目其余内容见答案。",
