@@ -20,7 +20,7 @@ export async function renderExamText(source: string): Promise<string> {
       const display = token.startsWith("\\[")
       const tex = (display ? token.slice(2, -2) : token.slice(1, -1)).replace(
         /\\b\b/g,
-        "\\rule[-.2em]{2.8em}{.04em}",
+        "\\rule[-.2em]{4.5em}{.04em}",
       )
       const html = await renderMath(tex, display)
       if (html.includes("data-mjx-error") || html.includes("<mjx-merror")) {
@@ -44,7 +44,7 @@ export async function renderExamText(source: string): Promise<string> {
       parts.push(
         '<figure class="exam-diagram"><img src="/static/astro-final/figures/' +
           match[2] +
-          '.webp" alt="原题配图" loading="lazy"><figcaption>原题配图</figcaption></figure>',
+          '.webp" alt="原题配图" loading="lazy"></figure>',
       )
     } else if (match[3]) {
       parts.push('<span class="editorial">〔' + escapeHtml(match[3]) + "〕</span>")

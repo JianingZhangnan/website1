@@ -6,7 +6,6 @@ const labels = {
   choice: "三、单选题",
   essay: "四、说明与论述题",
 }
-const statuses = { found: "已定位", partial: "部分查不到", missing: "查不到" }
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -17,22 +16,15 @@ const selectedId = decodeURIComponent(location.hash.slice(1))
 const state = {
   paper: "all",
   section: "all",
-  status: "all",
   query: "",
   selected: data.questions.some((q) => q.id === selectedId) ? selectedId : data.questions[0].id,
 }
 const reader = document.querySelector("#reader")
 const list = document.querySelector("#question-list")
-const scopeCounts = Object.fromEntries(
-  Object.keys(statuses).map((key) => [key, data.questions.filter((q) => q.status === key).length]),
-)
 document.querySelector("#total").textContent =
   `${data.papers.length}份试卷 · ${data.questions.length}道题`
 document.querySelector("#paper").innerHTML += data.papers
   .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`)
-  .join("")
-document.querySelector("#decks").innerHTML = data.decks
-  .map((d) => `<li>${escapeHtml(d.file)}（${d.kind}，${d.pages}页）</li>`)
   .join("")
 
 const paperBodies = new Map()
@@ -60,9 +52,6 @@ function matching() {
     (q) =>
       (state.paper === "all" || q.paper === state.paper) &&
       (state.section === "all" || q.section === state.section) &&
-      (state.status === "all" ||
-        q.status === state.status ||
-        (state.status === "gaps" && q.status !== "found")) &&
       (!query ||
         [papers.get(q.paper).title, q.id, q.title, q.searchText]
           .join(" ")
@@ -86,7 +75,13 @@ function render() {
       lastGroup = group
     }
     parts.push(`<button type="button" class="question${q.id === state.selected ? " selected" : ""}" data-id="${escapeHtml(q.id)}" ${q.id === state.selected ? 'aria-current="true"' : ""}>
-      <span class="question-number">${escapeHtml(q.number)}</span><span class="question-text">${escapeHtml(q.title)}<small class="status ${q.status}">${statuses[q.status]}</small></span></button>`)
+      <span class="question-number">${escapeHtml(q.number)}</span><span class="question-text">${escapeHtml(
+        q.searchText
+          .replace(/\$[^$]*\$/g, "…")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 65),
+      )}</span></button>`)
   }
   list.innerHTML = parts.length ? parts.join("") : '<p class="empty">没有符合筛选条件的题目。</p>'
   renderQuestion(items)
@@ -99,36 +94,34 @@ function renderQuestion(items) {
     reader.innerHTML = '<p class="empty">请调整搜索词或筛选条件。</p>'
     return
   }
-  const pageSet = q.pages
-  const topics = q.topics
-    .map((code) => {
-      const t = data.topics[code]
-      const status = t.sources.length ? (t.missing ? "partial" : "found") : "missing"
-      const grouped = new Map()
-      t.sources.forEach((s) => {
-        if (!grouped.has(s.file)) grouped.set(s.file, [])
-        grouped.get(s.file).push(s)
-      })
-      const sources = [...grouped.entries()]
-        .map(
-          ([file, refs]) =>
-            `<div class="source-file"><p>${refs[0].kind} · ${escapeHtml(file)}</p><div class="source-pages">${refs
-              .map(
-                (s) =>
-                  `<button type="button" data-topic="${code}" data-asset="${s.asset}">第${s.page}页 ↗</button>`,
-              )
-              .join("")}</div></div>`,
-        )
-        .join("")
-      return `<section class="topic"><h3>${escapeHtml(t.title)}<span class="status ${status}">${statuses[status]}</span></h3>${sources}${t.note ? `<p class="source-note">${escapeHtml(t.note)}</p>` : ""}</section>`
-    })
-    .join("")
-  reader.innerHTML = `<div class="reader-top"><p class="eyebrow">${escapeHtml(papers.get(q.paper).title)} · ${labels[q.section]}</p><span class="status ${q.status}">${statuses[q.status]}</span></div>
-    <h2 class="question-title">第${escapeHtml(q.number)}题</h2><p class="topic-title">${escapeHtml(q.title)}</p>
-    <div class="pager"><button type="button" id="prev" ${index <= 0 ? "disabled" : ""}>← 上一题</button><span>筛选结果 ${index + 1} / ${items.length}</span><button type="button" id="next" ${index >= items.length - 1 ? "disabled" : ""}>下一题 →</button></div>
-    <article class="exam-body" aria-label="题目正文" aria-busy="true">正在载入题目文字…</article><p class="provenance">来源：${escapeHtml(q.sourceFile)} · PDF第${pageSet.join("、")}页</p>
-    <h2 class="reference-heading">课件中的位置</h2>${topics}
-    <p class="scope-footer">核对范围：2026年《大学天文学》3份PPT、6份PDF课件。共${scopeCounts.found}题已定位、${scopeCounts.partial}题部分查不到、${scopeCounts.missing}题查不到。更新于${data.updated}。</p>`
+  const references = new Map()
+  for (const code of q.topics) {
+    for (const source of data.topics[code].sources) {
+      if (!references.has(source.asset)) references.set(source.asset, { ...source, code })
+    }
+  }
+  const groups = new Map()
+  for (const source of references.values()) {
+    if (!groups.has(source.label)) groups.set(source.label, [])
+    groups.get(source.label).push(source)
+  }
+  const refs = [...groups]
+    .map(
+      ([label, sources]) =>
+        `<span class="page-group">${escapeHtml(label)} ${sources
+          .sort((a, b) => a.page - b.page)
+          .map(
+            (s) =>
+              `<button type="button" data-topic="${s.code}" data-asset="${s.asset}" aria-label="${escapeHtml(label)}第${s.page}页">${s.page}</button>`,
+          )
+          .join("、")}</span>`,
+    )
+    .join("；")
+  reader.innerHTML = `<div class="reader-top"><p class="eyebrow">${escapeHtml(papers.get(q.paper).title)} · ${labels[q.section]}</p></div>
+    <h2 class="question-title">第${escapeHtml(q.number)}题</h2>
+    <div class="pager"><button type="button" id="prev" ${index <= 0 ? "disabled" : ""}>← 上一题</button><span>${index + 1} / ${items.length}</span><button type="button" id="next" ${index >= items.length - 1 ? "disabled" : ""}>下一题 →</button></div>
+    <article class="exam-body" aria-label="题目正文" aria-busy="true">正在载入题目文字…</article>
+    ${refs ? `<div class="page-references">${refs}</div>` : ""}`
   const body = reader.querySelector(".exam-body")
   loadPaper(q.paper)
     .then((bodies) => {
@@ -158,7 +151,7 @@ list.addEventListener("click", (event) => {
   const target = event.target.closest("button[data-id]")
   if (target) select(target.dataset.id)
 })
-for (const name of ["paper", "section", "status", "query"]) {
+for (const name of ["paper", "section", "query"]) {
   document
     .querySelector(`#${name}`)
     .addEventListener(name === "query" ? "input" : "change", (event) => {
@@ -172,9 +165,8 @@ window.addEventListener("hashchange", () => {
   if (data.questions.some((q) => q.id === id)) {
     state.paper = "all"
     state.section = "all"
-    state.status = "all"
     state.query = ""
-    for (const name of ["paper", "section", "status", "query"])
+    for (const name of ["paper", "section", "query"])
       document.querySelector(`#${name}`).value = state[name]
     state.selected = id
     render()
@@ -186,8 +178,7 @@ reader.addEventListener("click", (event) => {
   if (!target) return
   const t = data.topics[target.dataset.topic]
   const source = t.sources.find((s) => s.asset === target.dataset.asset)
-  document.querySelector("#source-title").textContent =
-    `${t.title} · ${source.kind}第${source.page}页`
+  document.querySelector("#source-title").textContent = `${source.label} · 第${source.page}页`
   document.querySelector("#source-file").textContent = source.file
   document.querySelector("#source-image").src = base + source.asset
   document.querySelector("#source-image").alt = `${source.file}，第${source.page}页`
