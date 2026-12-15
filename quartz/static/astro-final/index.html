@@ -45,35 +45,8 @@
               <option value="essay">说明与论述题</option>
             </select></label
           >
-          <label
-            >课件定位<select id="status">
-              <option value="all">全部状态</option>
-              <option value="found">已定位</option>
-              <option value="partial">部分查不到</option>
-              <option value="missing">查不到</option>
-              <option value="gaps">含查不到的题目</option>
-            </select></label
-          >
         </div>
-        <details class="scope">
-          <summary>收录与页码说明</summary>
-          <p>
-            15份试卷，按学年、题型及原题号排序。重复题保留原位置，小问与配图随原题保留，跨页题合并。2021—2022年的“物／匡”分支沿用原编号。题面为可搜索、可复制的文字与公式，保留必要原题配图。
-          </p>
-          <p>
-            “已定位”标出相应知识所在页；“部分查不到”逐项说明缺项；“查不到”限于当前核对的2026年《大学天文学》课件。
-          </p>
-          <p>
-            PPT按从1开始的幻灯片顺序编号，PDF课件按文件页面顺序编号。画面角落的旧页号可能不同。点击页码可查看对应课件页。
-          </p>
-          <p>
-            原卷：南大Box“悟物穷理朋辈小组／课程相关／期末复习／大学天文学”，44页历年合集及2页2022—2023样卷。判断题中的陈述与选项按原卷呈现。
-          </p>
-          <details>
-            <summary>本次核对的课件文件</summary>
-            <ul id="decks"></ul>
-          </details>
-        </details>
+        <p class="page-basis">页码按各章整合版 PDF 的实际页序。</p>
         <details id="question-nav" open>
           <summary id="summary" aria-live="polite">题目索引</summary>
           <nav id="question-list" aria-label="按原卷顺序的题目"></nav>
@@ -90,6 +63,6 @@
       <img id="source-image" alt="" />
       <p><a id="source-original" target="_blank" rel="noopener">打开课件页原图</a></p>
     </dialog>
-    <noscript>开启JavaScript后可按年份、题型和课件定位筛选题目。</noscript>
+    <noscript>开启JavaScript后可按年份和题型筛选题目。</noscript>
   </body>
 </html>

@@ -470,3 +470,32 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+.filter-row {
+  display: block;
+}
+.page-basis {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 0 0 20px;
+}
+.page-references {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 2;
+}
+.page-references button {
+  border: 0;
+  padding: 0 2px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+}
+.page-group {
+  display: inline;
+}
+.exam-body .blank {
+  min-width: 5em;
+}
